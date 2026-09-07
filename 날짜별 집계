@@ -1,0 +1,24 @@
+find {경로} -maxdepth 1 -type f \
+-name '파일패턴 및 파일명' \
+-printf '%f %s\n' |
+awk '
+{
+    date=substr($1,24,10)
+    count[date]++
+    size[date]+=$2
+}
+END {
+    for (d in count)
+        printf "%s  files=%d  size=%.2f MB\n", d, count[d], size[d]/1024/1024
+}' | sort
+
+
+  
+# 예시 양식
+# 2021-09-01 files=1    size=2.88MB
+# 2021-09-02 files=2    size=5.88MB
+# 2021-09-03 files=0    size=0MB
+# 2021-09-04 files=99    size=120MB
+# .
+# .
+# .
