@@ -1,0 +1,59 @@
+1. 재기동 시각 및 정상 종료 여부
+내용
+- last -Fxn10 shutdown reboot
+- uptime -s
+- who -b
+사유
+- 정상 종료: shutdown → reboot 이력 존재
+- 비정상 종료: shutdown 없이 reboot만 존재
+
+2. 이전 부팅 로그 확인
+내용
+- journalctl --list-boots
+- journalctl -b -1 -e --no-pager
+- journalctl -k -b -1 --no-pager
+사유
+- 종료 직전 Kernel, systemd 로그 확인
+- Persistent Journal 미구성 시 이전 부팅 로그 확인 불가
+
+3. /var/log/messages 종료 직전 확인
+내용
+- tail -100 /var/log/messages
+- grep -E 'Sep 8 09:(3[0-9])' /var/log/messages
+사유
+- 정상 shutdown sequence 존재 여부
+- 마지막 로그 직후 새 Kernel Boot 시작 여부
+
+4. Kernel Panic, OOM, Lockup 확인
+내용
+- grep -Ei 'panic|oops|bug:|watchdog|lockup|hung|oom|out of memory|mce|I/O error' /var/log/messages*
+사유
+- Kernel Crash, CPU Lockup, OOM 확인
+- Storage, Hardware 계층 오류 확인
+
+5. 사용자 및 자동화 재기동 확인
+내용
+- ausearch -m SYSTEM_BOOT,SYSTEM_SHUTDOWN -i
+- ausearch -m USER_CMD -i | grep -Ei 'reboot|shutdown|systemctl'
+- grep -Ei 'reboot|shutdown' /var/log/secure*
+사유
+- 관리자 명령 실행 이력
+- Shell, 자동화 작업의 reboot 실행 여부
+
+6. Kernel Dump 확인
+내용
+- systemctl status kdump --no-pager
+- ls -alh /var/crash/
+- find /var/crash -maxdepth 2 -type f -ls
+사유
+- vmcore, vmcore-dmesg.txt 존재 여부
+- Kernel Panic 원인 분석 근거
+
+7. Panic 자동 재기동 설정 확인
+내용
+- sysctl kernel.panic kernel.panic_on_oops
+- sysctl kernel.softlockup_panic kernel.hardlockup_panic
+- sysctl kernel.hung_task_panic vm.panic_on_oom
+사유
+- Panic 이후 자동 reboot 설정
+- OOM, Lockup 발생 시 Panic 전환 설정
